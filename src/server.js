@@ -1,3 +1,4 @@
+
 import dotenv from "dotenv";
 import connectDB from "./db/index.js";
 import { app } from "./app.js";
@@ -67,6 +68,10 @@ Best of luck!
         });
       }
     });
+    // Initialize background batch scheduler for metric calculations and rankings
+    // initBatchScheduler();
+})
+.catch((error)=>{
   })
   .catch((error) => {
     console.error(`database connection failed error:${error}`);

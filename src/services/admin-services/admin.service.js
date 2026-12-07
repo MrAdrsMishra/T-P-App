@@ -132,14 +132,12 @@ const registerStudentService = async (students) => {
 
   // Check duplicates in DB
   const emails = students.map((s) => s.email);
-  const fullNames = students.map((s) => s.fullName);
   const enrollments = students.map((s) => s.enrollment);
 
   const existing = await Student.find({
     $or: [
       { email: { $in: emails } },
-      { fullName: { $in: fullNames } },
-      { enrollment: { $in: enrollments } },
+       { enrollment: { $in: enrollments } },
     ],
   });
 

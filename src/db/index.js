@@ -1,14 +1,15 @@
-import mongoose, { connect } from "mongoose"
-import {DATABASE_NAME} from '../constant.js'
+import mongoose from "mongoose";
 
-const connectDB = async()=>{
-   try {
-     const connectionInsatce = await mongoose.connect(`${process.env.MONGODB_URL}/${DATABASE_NAME}`)
-     console.log(`Database connected successfully${connectionInsatce.connection.host}`)
- }
-   catch (error) {
-    console.log("error found in databse connection",error)
+const connectDB = async () => {
+  try {
+    const dbCredentials = process.env.DATABASE_URI +"/"+ process.env.DATABASE_NAME;
+    console.log(dbCredentials)
+    const connectionInstance = await mongoose.connect(dbCredentials);
+    console.log(`Database connected successfully: ${connectionInstance.connection.host} [DB: ${connectionInstance.connection.name}]`);
+  } catch (error) {
+    console.log("Error in database connection:", error);
     process.exit(1);
-   }
-}
+  }
+};
+
 export default connectDB;
