@@ -99,6 +99,7 @@ studentSchema.pre("save", async function (next) {
 });
 
 studentSchema.methods.isPasswordCorrect = async function (requestPassword) {
+  
   return await bcrypt.compare(requestPassword, this.password);
 };
 studentSchema.methods.generateAccessToken = function () {

@@ -184,22 +184,34 @@ const getProblemsService = async ({ subject, topic, page = 1, limit = 20 }) => {
 };
 
 // Provides ongoing test info tailored to requester role (student/admin)
-const getOngoingTestInfoService =  (async({ page = 1, limit = 20 } = {}, user = null)  => {
+const getOngoingTestInfoService = async ({ page = 1, limit = 20 } = {}, user = null) => {
   const skip = (page - 1) * limit;
   const now = new Date();
+  const nowIso = now.toISOString();
 
-  // Default: return tests whose validTill is in future
-  const testQuery = { validTill: { $gt: now } };
+  // Flexible test query handling camelCase/snake_case date fields, ISO strings, and active statuses
+  const testQuery = {
+    $or: [
+      { validTill: { $gt: now } },
+      { validTill: { $gt: nowIso } },
+      { valid_till: { $gt: now } },
+      { valid_till: { $gt: nowIso } },
+      { validTill: { $exists: false } },
+      { validTill: null },
+      { status: "UPCOMING" },
+      { status: "ONGOING" },
+      { status: "ACTIVE" },
+    ],
+  };
 
   // Fetch tests (basic fields)
   const tests = await Test.find(testQuery)
     .select("title description duration validTill createdBy forBranch forBatch")
     .skip(skip)
     .limit(parseInt(limit));
-
   const total = await Test.countDocuments(testQuery);
 
-  const role = user?.role;
+  const role = user?.role?.toLowerCase();
 
   if (role === "student") {
     // For each test, attach its TestMeta.problems (questions) and totalMarks and subjects
@@ -215,7 +227,7 @@ const getOngoingTestInfoService =  (async({ page = 1, limit = 20 } = {}, user = 
           title: t.title,
           description: t.description,
           duration: t.duration,
-          validTill: t.validTill,
+          validTill: t.validTill ,
           subjects: meta?.subjects || [],
           questions: meta?.problems || [],
           totalMarks: meta?.totalMarks ?? null,
@@ -257,8 +269,8 @@ const getOngoingTestInfoService =  (async({ page = 1, limit = 20 } = {}, user = 
       results,
       page: parseInt(page),
       limit: parseInt(limit),
-      total: metas.length,
-      totalPages: Math.ceil(metas.length / limit),
+      total,
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -268,7 +280,7 @@ const getOngoingTestInfoService =  (async({ page = 1, limit = 20 } = {}, user = 
     title: t.title,
     description: t.description,
     duration: t.duration,
-    validTill: t.validTill,
+    validTill: t.validTill || t.valid_till || null,
   }));
 
   return {
@@ -278,7 +290,7 @@ const getOngoingTestInfoService =  (async({ page = 1, limit = 20 } = {}, user = 
     total,
     totalPages: Math.ceil(total / limit),
   };
-});
+};
 
 // Provides detailed test data; accepts { testId } and requester `user` to tailor response
 const getOngoingTestDataService =  (async ({ testId } = {}, user = null) => {

@@ -16,7 +16,7 @@ connectDB().then(()=>{
         res.send("hey are u there!");
     });
     // Initialize background batch scheduler for metric calculations and rankings
-    initBatchScheduler();
+    // initBatchScheduler();
 })
 .catch((error)=>{
     console.error(`database connection failed error:${error}`);
