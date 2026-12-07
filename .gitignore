@@ -117,3 +117,9 @@ dist
 .pnp.*
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
+code-files
+cpp-runner
+java-runner
+javascript-runner
+python-runner
+rust-runner
